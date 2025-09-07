@@ -1,0 +1,18 @@
+% before-body.tex
+$if(has-frontmatter)$
+\frontmatter
+$endif$
+
+\begin{titlepage}
+  \centering
+  {\Huge\bfseries $title$\par}
+  $if(subtitle)$\vspace{8mm}{\Large $subtitle$\par}$endif$
+  \vspace{12mm}{\large $for(author)$$author$$sep$ \and $endfor$\par}
+  \vfill{\large $date$ \par}
+\end{titlepage}
+\cleardoublepage
+
+$if(has-frontmatter)$
+% \tableofcontents   % ← 삭제된 상태를 유지
+\mainmatter
+$endif$

@@ -1,0 +1,171 @@
+# Chapter 1 — O’Reilly Skin & Headings
+
+
+\sidequote[Timothy K. Paine]{Find an interesting quote, \dots}
+
+
+This chapter exercises headings, side quotes, lists, and tables defined in **preamble.tex**.
+
+
+
+Some regular body text to show paragraph typography. We will now step through section styles.
+
+## Section Bar Demo (##)
+
+Text under a **section**. The black rounded bar should span almost the full width.
+
+### Subsection Bar Demo (###)
+
+Text under a **subsection**. The bar is dark gray.
+
+#### Subsubsection Bar (####)
+
+This level is **newly enabled** (maps to `\subsubsection`). The thin gray bar should appear.
+
+##### Paragraph (#####) — run-in heading
+
+This text should **run into** the heading (no big break), because `\paragraph` is set as a run-in style.
+
+###### Subparagraph (######) — compact run-in
+
+Likewise for `\subparagraph`, even more compact. The following plain text continues the same paragraph for visual inspection.
+
+## Numbered “Steps” List
+
+The `steps` environment should indent 0.5 cm and number like `1., 1.1., 1.1.1.`:
+
+\begin{steps}
+\item First
+\item Second
+  \begin{steps}
+    \item Second.1
+    \item Second.2
+      \begin{steps}
+        \item Second.2.1
+      \end{steps}
+  \end{steps}
+\item Third
+\end{steps}
+
+## Bulleted List Variants
+
+### Objectives (single level)
+
+\begin{objectives}
+\item First objective
+\item Second objective
+\item Third objective
+\end{objectives}
+
+### Attention (single level, arrow glyph)
+
+\begin{attention}
+\item Important note one
+\item Important note two
+\end{attention}
+
+### Points (four nested levels)
+
+\begin{points}
+\item Level 1
+  \begin{points}
+  \item Level 2
+    \begin{points}
+    \item Level 3
+      \begin{points}
+      \item Level 4
+      \end{points}
+    \end{points}
+  \end{points}
+\end{points}
+
+### Arrows (four nested levels)
+
+\begin{arrows}
+\item Topic A
+  \begin{arrows}
+  \item A.1
+    \begin{arrows}
+    \item A.1.a
+      \begin{arrows}
+      \item A.1.a.i
+      \end{arrows}
+    \end{arrows}
+  \end{arrows}
+\end{arrows}
+
+## Table Cosmetics (gray rules + breathing room)
+
+The `\hline` has been redefined to add vertical breathing room, and rules are gray:
+
+\[
+\text{Compare spacing above/below rules.}
+\]
+
+\begin{table}[h]
+\centering
+\begin{tabular}{l|c|c|l}
+\hline
+Day & Max (°C) & Min (°C) & Notes \\
+\hline
+Mon & 18 & 8 & Clouds and clearings \\
+Tue & 17 & 9 & Partly cloudy \\
+Wed & 10 & 4 & Clear and windy \\
+Thu &  8 & 2 & Tramuntana wind, force 5 \\
+Fri &  6 & -2 & Clear, light wind \\
+\hline
+\end{tabular}
+\caption{Weekly temperatures — gray rules with extra spacing}
+\end{table}
+
+\minisec{Minisec note (KOMA-Script)}
+
+This is a short, close-to-text heading using KOMA’s `\minisec` to validate that it still works with the custom section styling.
+
+# Chapter 2 — Depth & Headers
+
+This chapter exists to flip the running headers and show chapter/section marks on verso/recto pages.
+
+## Another Section
+
+More text to generate a page break if needed. Below we repeat the heading depth checks.
+
+### Another Subsection
+
+Filler text. Next comes the **new** levels again.
+
+#### Another Subsubsection
+
+Some explanatory text for the thin gray bar.
+
+##### Another Paragraph — run-in
+
+This sentence checks that the paragraph run-in heading style keeps flowing without a large vertical gap.
+
+###### Another Subparagraph
+
+Even tighter run-in styling for subparagraphs.
+
+## Second Table
+
+A narrower table, again to confirm rule color and spacing:
+
+\begin{table}[h]
+\centering
+\begin{tabular}{c|c|c}
+\hline
+$n$ & $n^2$ & $n^3$ \\
+\hline
+1 & 1 & 1 \\
+2 & 4 & 8 \\
+3 & 9 & 27 \\
+\hline
+\end{tabular}
+\caption{Powers table — spacing preserved}
+\end{table}
+
+## Final Side Quote
+
+\sidequote[Jane Doe]{Design is not just what it looks like and feels like. Design is how it works.}
+
+Some closing body text to finish the testbed.

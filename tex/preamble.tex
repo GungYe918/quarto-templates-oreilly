@@ -1,0 +1,248 @@
+% =====================================================================
+% preamble.tex  —  Quarto (LaTeX) book styling
+% Re-ordered for readability with bilingual comments and ASCII maps.
+% 기존 코드의 동작은 건드리지 않고, 위치만 재배치 + 주석만 추가했습니다.
+% =====================================================================
+
+% ---------------------------------------------------------------------
+% [0] Colors (dependency for page style) / 색상 패키지 (페이지 머리선 색상에 필요)
+%  이 패키지는 아래의 scrlayer-scrpage가 \color{lightgray}를 쓰므로 선행 로드가 필요.
+%  This must come before scrlayer-scrpage because we color the head rule.
+% ---------------------------------------------------------------------
+\usepackage[dvipsnames]{xcolor}
+
+% ---------------------------------------------------------------------
+% [1] PAGE STYLE (headers/footers)  —  페이지 머리/꼬리
+%  ┌───────────────────────────────────────────────────────────────┐
+%  │                        PAGE HEADER (this block)               │
+%  │             —  page number  —   (centered footer)             │
+%  └───────────────────────────────────────────────────────────────┘
+%  * Must be loaded BEFORE titlesec to avoid clashes.
+% ---------------------------------------------------------------------
+\usepackage[automark]{scrlayer-scrpage}
+\clearpairofpagestyles
+\KOMAoptions{headsepline=.4pt}       % 헤더 아래 얇은 선 / thin head rule
+\addtokomafont{headsepline}{\color{lightgray}} % 선 색상 / rule color
+\ihead{}                              % 안쪽 머리 비움 / inner header empty
+\ohead{\headmark}                     % 바깥 머리: 현재 장/절 / outer header shows mark
+\newcommand{\dashpage}{\textcolor{black!50}{—}\ \pagemark\ \textcolor{black!50}{—}}
+\cfoot{\dashpage}                     % 본문(짝/홀) 공통 풋터 / footer (both pages)
+\cfoot*{\dashpage}
+\pagestyle{scrheadings}
+\setkomafont{pagehead}{\sffamily\bfseries\LARGE}
+
+
+% ---------------------------------------------------------------------
+% [2] HEADING DECOR (chapter / section / subsection)
+%     제목( # / ## / ### ) 꾸밈
+%  ┌───────────────────────────────────────────────────────────────┐
+%  │ CHAPTER NUMBER & TITLE (right-aligned number per O’Reilly)    │
+%  │ ■ 2.1 Why this layout?   (black rounded bar)                  │
+%  │ ▨ 2.1.1 Hello?           (gray rounded bar)                  │
+%  └───────────────────────────────────────────────────────────────┘
+%  * Uses TikZ overlay boxes and titlesec's \titleformat.
+%  * scrlayer-scrpage is already loaded above (required ordering).
+% ---------------------------------------------------------------------
+\usepackage{tikz} % TikZ는 바 스타일 그리기에 필요 / for the bar backgrounds
+\usetikzlibrary{calc,positioning,arrows,chains,shapes.geometric,
+  decorations.pathreplacing,decorations.pathmorphing,matrix,shapes.symbols}
+
+\usepackage{titlesec} % 제목 서식 제어 / heading formatting
+
+% (이전) \DeclareFixedFont{...}{TU}{phv}{bx}{n}{...}  ← 삭제(유지)
+% 고정 폰트 대신 사이즈 매크로 사용 / use size macros instead of fixed fonts
+\newcommand{\ChapterNumFont}{\sffamily\bfseries\fontsize{170}{170}\selectfont}    % 숫자 표시
+\newcommand{\ChapterTitleFont}{\sffamily\bfseries\fontsize{95}{95}\selectfont}  % 내용 표시
+\newcommand{\ChapterBylineFont}{\sffamily\bfseries\fontsize{14}{14}\selectfont}
+
+\addtokomafont{chapter}{\color{gray}}   % 챕터 전체 색상만 KOMA로 / only color via KOMA
+
+% Chapter ( # ) — O’Reilly 데모처럼 챕터 번호를 페이지 우측으로 밀어 배치
+%   • format 부분에 \filleft를 사용 → 큰 챕터 번호 라벨이 오른쪽 끝 정렬
+%   • label(두 번째 인수)에는 큰 번호, body에는 제목 폰트
+\titleformat{\chapter}[display]
+  {\usekomafont{sectioning}\color{gray}\filleft} % 오른쪽 끝 정렬 / align number to the right
+  {{\ChapterNumFont\thechapter}}                 % 큰 챕터 번호 / big chapter number
+  {-3em}
+  {{\ChapterTitleFont}}[\vspace{-1ex}]           % 제목 폰트 / chapter title font
+
+% Section ( ## ) — 검은 바 / black bar
+\addtokomafont{section}{\color{white}\sffamily\bfseries}
+\titleformat{\section}[block]
+  {%
+    \usekomafont{sectioning}\usekomafont{section}%
+    \tikz[overlay] \fill[black,rounded corners=.2ex]
+      (0,-1.1ex) rectangle (\dimexpr\textwidth-2cm\relax,1.2em);%
+  }
+  {\hspace{0.6em}\thesection} % 숫자와 바 모서리 간격 / left padding for number
+  {0.8em}
+  {}
+
+% Subsection ( ### ) — 회색 바 / gray bar
+\addtokomafont{subsection}{\color{white}\sffamily\bfseries}
+\titleformat{\subsection}[block]
+  {%
+    \usekomafont{sectioning}\usekomafont{subsection}%
+    \tikz[overlay] \fill[black!60,rounded corners=.2ex]
+      (0,-1.1ex) rectangle (\dimexpr\textwidth-2cm\relax,1.2em);%
+  }
+  {\hspace{0.6em}\thesubsection}
+  {0.8em}
+  {}
+
+% ---------------------------------------------------------------------
+% [2b] EXTRA HEADING LEVELS (#### and deeper)  —  추가 제목 단계
+%  ┌───────────────────────────────────────────────────────────────┐
+%  │ #### Subsubsection  → 얇은 진회색 바                            │
+%  │ ##### Paragraph     → 본문 줄과 함께 달리는(run-in) 제목         │
+%  │ ###### Subparagraph  → 더 컴팩트한 run-in 제목                  │
+%  └───────────────────────────────────────────────────────────────┘
+%  * Pandoc/Quarto 매핑: ####=subsubsection, #####=paragraph, ######=subparagraph
+%  * 번호 깊이 확장 / extend numbering depth
+% ---------------------------------------------------------------------
+\setcounter{secnumdepth}{5} % number down to \subparagraph / \subparagraph까지 번호
+
+\addtokomafont{subsubsection}{\color{white}\sffamily\bfseries}
+\titleformat{\subsubsection}[block]
+  {%
+    \usekomafont{sectioning}\usekomafont{subsubsection}%
+    \tikz[overlay] \fill[black!30,rounded corners=.15ex]
+      (0,-1.0ex) rectangle (\dimexpr\textwidth-2cm\relax,1.05em);%
+  }
+  {\hspace{0.6em}\thesubsubsection}
+  {0.7em}
+  {}
+
+% Paragraph / Subparagraph: 러닝 헤딩(run-in) 스타일 (문장 앞에 붙는 짧은 굵은 제목)
+\titleformat{\paragraph}[runin]
+  {\sffamily\bfseries}
+  {\theparagraph}
+  {0.6em}
+  {}
+\titleformat{\subparagraph}[runin]
+  {\sffamily\bfseries}
+  {\thesubparagraph}
+  {0.5em}
+  {}
+
+\titlespacing*{\paragraph}{0pt}{1.0ex plus .2ex}{.8em}
+\titlespacing*{\subparagraph}{0pt}{0.8ex plus .2ex}{.6em}
+
+% ---------------------------------------------------------------------
+% [3] BODY TEXT (fonts, micro-typography)  —  본문 글꼴/조판
+%  ┌───────────────────────────────────────────────────────────────┐
+%  │  Paragraphs, inline emphasis, code spans                      │
+%  │  (이 블록은 본문 텍스트 전반에 적용됩니다)                    │
+%  └───────────────────────────────────────────────────────────────┘
+%  * These settings affect body text, inline emphasis, etc.
+% ---------------------------------------------------------------------
+\usepackage{fontspec}
+\defaultfontfeatures{Ligatures=TeX}
+\setmainfont{Noto Serif CJK KR}[         % 본문 본문서체 / main text font
+  ItalicFeatures    = {FakeSlant=0.18},  % CJK 안전 이탤릭 대체 / safe italics
+  BoldItalicFeatures= {FakeSlant=0.18}
+]
+\setsansfont{TeX Gyre Heros}[Scale=MatchLowercase] % 산세리프 / sans for UI/headings
+
+\usepackage{microtype} % 미세자간/넘침 조정 / micro-typographic refinements
+
+% ---------------------------------------------------------------------
+% [4] OTHER ELEMENTS (figures, lists)  —  기타 요소
+%  ┌───────────────────────────────────────────────────────────────┐
+%  │  Figures / Graphics / Lists / Steps                           │
+%  │  그림, 그래픽 삽입, 순서 있는 단계 목록                       │
+%  └───────────────────────────────────────────────────────────────┘
+% ---------------------------------------------------------------------
+\usepackage{graphicx} % 그림/이미지 / figures
+
+\usepackage{enumitem} % 리스트 스타일 / list styling
+\newlist{steps}{enumerate}{4}
+\setlist[steps]{topsep=0pt,partopsep=0pt,itemsep=0pt,parsep=0pt,labelindent=0.5cm,leftmargin=*}
+\setlist[steps,1]{label*=\arabic*.}
+\setlist[steps,2]{label*=\arabic*.}
+\setlist[steps,3]{label*=\arabic*.}
+\setlist[steps,4]{label*=\arabic*.}
+
+% =====================================================================
+% [5] O’Reilly EXTRAS (NEW) — 기능 추가 (기존 코드 미변경)
+%  아래 블록들은 템플릿에서 보신 요소들을 “추가”로 제공합니다.
+%  (Tables spacing/gray rules, side quotes with rule above, bullet styles)
+% =====================================================================
+
+% ---------------------------------------------------------------------
+% 5-1) Side Quote (dictum)  —  밑줄(상단 가는 선) + 오른쪽 배치 인용
+%  ┌───────────────────────────────────────────────┐
+%  │ Find an interesting quote, …                  │  ← thin rule above
+%  │                          (Timothy K. Paine)   │
+%  └───────────────────────────────────────────────┘
+%  * KOMA-Script의 \dictum을 사용해 스크린샷1 느낌을 재현합니다.
+%  * 사용법: \sidequote[Author]{Text}
+% ---------------------------------------------------------------------
+\setkomafont{dictumtext}{\normalfont\itshape}   % 인용 본문 / quote text
+\setkomafont{dictumauthor}{\normalfont\itshape} % 저자 표기 / author
+\makeatletter
+\renewcommand*{\dictumrule}{%
+  \par\nobreak
+  {\color{black}\rule{\dictumwidth}{0.4pt}}% 색/두께: 여기서 조정 (예: gray, 0.6pt)
+  \par\nobreak\smallskip % 상단 룰 색 / rule color
+}
+\makeatother 
+\renewcommand*\dictumwidth{.58\textwidth}       % 인용 폭 / width
+\renewcommand*\raggeddictumtext{\raggedleft}    % 오른쪽 정렬 / right ragged
+
+\newcommand{\sidequote}[2][]{% wrapper for KOMA dictum
+  \dictum[#1]{#2}%
+}
+
+% ---------------------------------------------------------------------
+% 5-2) Table cosmetics  —  테이블 회색 선 + 행간 여백
+%  ┌───────────────────────────────────────────────┐
+%  │ Day | Max | Min | Notes                      │  ← gray rules + air
+%  └───────────────────────────────────────────────┘
+%  * 템플릿의 colortbl 예제를 가져와서, \hline 앞뒤에 여백을 둡니다.
+% ---------------------------------------------------------------------
+\usepackage{colortbl}
+\arrayrulecolor{gray}
+\let\ORhline\hline
+\renewcommand{\hline}{\noalign{\vskip3pt}\ORhline\noalign{\vskip4pt}}
+
+% ---------------------------------------------------------------------
+% 5-3) Bullet/Numbered list variants  —  포인트/화살표/목표 리스트
+%  ┌───────────────────────────────────────────────┐
+%  │ ▶ Objectives (single-level, compact)         │
+%  │ •• points (four nested levels)               │
+%  │ ➤ arrows (four nested levels)                │
+%  └───────────────────────────────────────────────┘
+%  * 템플릿의 pifont 기호들을 enumitem 스타일로 정의합니다.
+% ---------------------------------------------------------------------
+\usepackage{pifont}
+\usepackage{amssymb} % for \blacktriangleright
+
+\newlist{points}{itemize}{4}
+\setlist[points]{topsep=0pt,partopsep=0pt,itemsep=0pt,parsep=0pt,labelindent=0.5cm,leftmargin=*}
+\setlist[points,1]{label=\tiny\ding{110}}
+\setlist[points,2]{label=\tiny\ding{108}}
+\setlist[points,3]{label=\tiny\ding{72}}
+\setlist[points,4]{label=\tiny\ding{117}}
+
+\newlist{objectives}{itemize}{1}
+\setlist[objectives]{topsep=0pt,partopsep=0pt,itemsep=0pt,parsep=0pt,labelindent=0.5cm,leftmargin=*}
+\setlist[objectives,1]{label=\tiny$\blacktriangleright$}
+
+\newlist{attention}{itemize}{1}
+\setlist[attention]{topsep=0pt,partopsep=0pt,itemsep=0pt,parsep=0pt,labelindent=0.5cm,leftmargin=*}
+\setlist[attention,1]{label=\ding{224}}
+
+\newlist{arrows}{itemize}{4}
+\setlist[arrows]{topsep=0pt,partopsep=0pt,itemsep=0pt,parsep=0pt,labelindent=0.5cm,leftmargin=*}
+\setlist[arrows,1]{label=\tiny\ding{252}}
+\setlist[arrows,2]{label=\tiny\ding{212}}
+\setlist[arrows,3]{label=\tiny\ding{232}}
+\setlist[arrows,4]{label=\tiny\ding{217}}
+
+% ---------------------------------------------------------------------
+% 5-4) (Optional) O’Reilly-like mini section  —  미니섹션 메모
+%  * KOMA의 \minisec를 그대로 활용 (추가 설정 불필요)
+%  * 사용: \minisec{Short heading}
+% ---------------------------------------------------------------------
+% (no extra code required)

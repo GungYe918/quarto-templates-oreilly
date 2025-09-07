@@ -1,0 +1,30 @@
+project:
+  type: book
+
+book:
+  title: "Oreilly Book Title"
+  author:
+    - "Your Name"
+  date: today
+  chapters:
+    - index.qmd
+    - chapters/intro.qmd
+    - chapters/mainline.qmd
+
+format:
+  pdf:
+    pdf-engine: lualatex
+    documentclass: scrbook
+    # KOMA class options (기존 템플릿의 의도 유지)
+    papersize: a4 
+    classoption:
+      - twoside
+      - BCOR=10mm
+      - DIV=11
+      - parskip=full
+      - 11pt
+    include-in-header:
+      - tex/preamble.tex
+    template-partials:
+      - tex/partials/before-body.tex
+    number-sections: true

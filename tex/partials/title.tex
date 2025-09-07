@@ -1,0 +1,34 @@
+% -- tex/partials/title.tex --
+$if(title)$
+\begin{titlepage}
+  \centering
+
+  % 상단 얇은 바
+  \vspace*{6mm}
+  \begin{tikzpicture}
+    \fill[black!85,rounded corners=1pt] (0,0) rectangle (\textwidth,0.18cm);
+  \end{tikzpicture}
+
+  \vspace{12mm}
+  {\sffamily\bfseries\fontsize{30}{36}\selectfont $title$\par}
+
+  $if(subtitle)$
+  \vspace{6mm}
+  {\sffamily\fontsize{16}{20}\selectfont $subtitle$\par}
+  $endif$
+
+  \vspace{10mm}
+  {\sffamily\fontsize{12}{14}\selectfont
+  $for(author)$$author$$sep$ \and $endfor$\par}
+
+  \vfill
+  {\sffamily\fontsize{11}{13}\selectfont $date$ \par}
+
+  % 하단 얇은 바
+  \vspace{10mm}
+  \begin{tikzpicture}
+    \fill[black!60,rounded corners=1pt] (0,0) rectangle (\textwidth,0.12cm);
+  \end{tikzpicture}
+
+\end{titlepage}
+$endif$
